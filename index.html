@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Juicio</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --panel: #141318;
+      --panel-2: #1c1a22;
+      --border: #5a4a33;
+      --gold: #d6b15e;
+      --gold-bright: #f0cf80;
+      --crimson: #8f2432;
+      --crimson-bright: #c43649;
+      --text: #ece7dc;
+      --muted: #9e9688;
+      --serif: "Georgia", "Times New Roman", serif;
+      --mono: "Courier New", Courier, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1b1820 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: var(--serif);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 660px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(214, 177, 94, 0.06);
+      border-radius: 8px;
+      padding: clamp(16px, 4vw, 24px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: clamp(0.64rem, 2.5vw, 0.72rem);
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fade 0.3s ease; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-img-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 260px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f0e13;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-fallback {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 8px;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .intro-title {
+      font-size: clamp(1.18rem, 4.8vw, 1.4rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .intro-msg {
+      font-size: clamp(0.92rem, 3.8vw, 1rem);
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 18px;
+      padding: 12px 13px;
+      background: rgba(8, 8, 12, 0.55);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: clamp(0.76rem, 3.2vw, 0.85rem);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      border: 1px solid var(--crimson-bright);
+    }
+
+    .btn-primary:active,
+    .btn-primary:hover {
+      background: #a52b3b;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #14120c;
+      border: 1px solid var(--gold-bright);
+      font-weight: bold;
+    }
+
+    .btn-gold:active,
+    .btn-gold:hover {
+      background: #e2be6e;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:active,
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      background: rgba(214, 177, 94, 0.08);
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trial-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .trial-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #f4c6cc;
+      background: rgba(143, 36, 50, 0.35);
+      border: 1px solid var(--crimson-bright);
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      letter-spacing: 0.9px;
+    }
+
+    .trial-title {
+      font-size: clamp(1.12rem, 4.4vw, 1.28rem);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .trial-sub {
+      font-size: clamp(0.84rem, 3.4vw, 0.92rem);
+      color: var(--muted);
+    }
+
+    .challenger-box {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: rgba(10, 10, 14, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .challenger-avatar {
+      width: 76px;
+      height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #0f0e13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .challenger-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .challenger-label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .challenger-quote {
+      font-size: clamp(0.84rem, 3.3vw, 0.92rem);
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .sinners-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sinner-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+      color: var(--text);
+      font-family: var(--serif);
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sinner-card:active,
+    .sinner-card:hover {
+      border-color: var(--gold);
+      background: rgba(214, 177, 94, 0.12);
+    }
+
+    .sinner-avatar {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #0f0e13;
+      overflow: hidden;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sinner-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sinner-num {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .sinner-name {
+      font-size: clamp(0.88rem, 3.3vw, 1.02rem);
+      color: var(--gold);
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .sinner-role {
+      font-family: var(--mono);
+      font-size: clamp(0.6rem, 2.3vw, 0.68rem);
+      color: var(--text);
+      opacity: 0.85;
+      line-height: 1.25;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 6px;
+      background: rgba(10, 10, 14, 0.75);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .result-avatar {
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0f0e13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: clamp(0.72rem, 2.8vw, 0.84rem);
+      letter-spacing: 1.2px;
+      padding: 5px 12px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .result-fail .result-badge {
+      background: rgba(143, 36, 50, 0.35);
+      border: 1px solid var(--crimson-bright);
+      color: #f8b4bc;
+    }
+
+    .result-win .result-badge {
+      background: rgba(58, 125, 82, 0.3);
+      border: 1px solid #59ad77;
+      color: #bcead0;
+    }
+
+    .result-title {
+      font-size: clamp(1.12rem, 4.4vw, 1.28rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .result-text {
+      font-size: clamp(0.88rem, 3.5vw, 0.96rem);
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* Marco elegante con zoom seguro */
+    .letter-frame {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, rgba(240, 207, 128, 0.22), rgba(20, 19, 24, 0.95) 45%, rgba(214, 177, 94, 0.2));
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 1px rgba(240, 207, 128, 0.35);
+    }
+
+    .letter-frame.active {
+      display: block;
+      animation: fade 0.35s ease;
+    }
+
+    .letter-mat {
+      background: #171411;
+      border: 1px solid rgba(214, 177, 94, 0.55);
+      border-radius: 6px;
+      padding: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .zoom-viewport {
+      width: 100%;
+      height: min(62dvh, 460px);
+      overflow: hidden;
+      border-radius: 4px;
+      background: #0d0c0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+    }
+
+    .zoom-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform-origin: center center;
+      user-select: none;
+      -webkit-user-drag: none;
+      cursor: grab;
+    }
+
+    .zoom-viewport img.dragging {
+      cursor: grabbing;
+    }
+
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--gold);
+      background: rgba(20, 19, 24, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .zoom-btn:active,
+    .zoom-btn:hover {
+      border-color: var(--gold);
+      background: rgba(214, 177, 94, 0.14);
+    }
+
+    .zoom-readout {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .letter-caption {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--gold);
+      text-align: center;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    /* Visor en pantalla completa con zoom */
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+      z-index: 999;
+    }
+
+    .letter-modal.open {
+      display: flex;
+    }
+
+    .letter-modal-frame {
+      width: 100%;
+      max-width: 580px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: #151214;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    .letter-modal-viewport {
+      width: 100%;
+      height: 72dvh;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #0d0c0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .letter-modal-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform-origin: center center;
+      user-select: none;
+      -webkit-user-drag: none;
+      cursor: grab;
+    }
+
+    .letter-modal-actions {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .challenger-box {
+        grid-template-columns: 64px 1fr;
+        gap: 10px;
+        padding: 9px 10px;
+      }
+      .challenger-avatar {
+        width: 64px;
+        height: 64px;
+      }
+      .sinners-grid {
+        gap: 7px;
+      }
+      .sinner-card {
+        padding: 6px 5px;
+      }
+      .sinner-avatar {
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <div class="topbar">
+      <span>LBC // TERMINAL</span>
+      <span id="phase-label">INICIO</span>
+    </div>
+
+    <section class="screen active" id="screen-start">
+      <div class="hero-img-box">
+        <img src="Imagenes/Sapo.webp" alt="Imagen de portada" />
+        <div class="img-fallback">No cargó la portada</div>
+      </div>
+
+      <h1 class="intro-title">Aviso de Navidad</h1>
+      <p class="intro-msg">
+        Antes de reclamar tu regalo navideño Cruh-huh, croohoo "suena un sapo" tienes que verlo llorar para reclamar tu mensaje
+      </p>
+
+      <button class="btn btn-primary" id="go-trial-btn">Ir al juicio</button>
+    </section>
+
+    <section class="screen" id="screen-trial">
+      <div class="trial-header">
+        <div class="trial-tag">EVENTO DE JUICIO // CHECK</div>
+        <h2 class="trial-title">Selecciona al pecador</h2>
+        <p class="trial-sub">Solo uno puede superar este registro navideño.</p>
+      </div>
+
+      <div class="challenger-box">
+        <div class="challenger-avatar">
+          <img src="Imagenes/Sapo Fumador.jpeg" alt="Imagen del retador" />
+          <div class="img-fallback">Retador
+sin img</div>
+        </div>
+        <div>
+          <div class="challenger-label">Sapo Lloron "Eh Moñiño"</div>
+          <p class="challenger-quote">
+            “Presenten su testimonio antes de abrir el expediente navideño y si falla "Borras la cuenta".”
+          </p>
+        </div>
+      </div>
+
+      <div class="sinners-grid">
+        <button class="sinner-card" data-sinner="yisang">
+          <div class="sinner-avatar">
+            <img src="Imagenes/Yi sang.png" alt="Yi Sang" />
+            <div class="img-fallback">Yi Sang
+sin img</div>
+          </div>
+          <div class="sinner-num">N.º 01</div>
+          <div class="sinner-name">Yi Sang</div>
+          <div class="sinner-role">Muy altas!!</div>
+        </button>
+
+        <button class="sinner-card" data-sinner="heathcliff">
+          <div class="sinner-avatar">
+            <img src="Imagenes/Heatcliff.jpg" alt="Heathcliff" />
+            <div class="img-fallback">Heathcliff
+sin img</div>
+          </div>
+          <div class="sinner-num">N.º 07</div>
+          <div class="sinner-name">Heathcliff</div>
+          <div class="sinner-role">Media-baja</div>
+        </button>
+
+        <button class="sinner-card" data-sinner="quixote">
+          <div class="sinner-avatar">
+            <img src="Imagenes/Quixote.webp" alt="Don Quixote" />
+            <div class="img-fallback">Don Quixote
+sin img</div>
+          </div>
+          <div class="sinner-num">N.º 03</div>
+          <div class="sinner-name">Quixote</div>
+          <div class="sinner-role">Media-baja.</div>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-result">
+      <div class="result-box" id="result-box">
+        <div class="result-avatar">
+          <img id="result-img" src="" alt="Retrato del resultado" />
+          <div class="img-fallback" id="result-fallback">---</div>
+        </div>
+        <div class="result-badge" id="result-badge">---</div>
+        <h2 class="result-title" id="result-title">---</h2>
+        <p class="result-text" id="result-text">---</p>
+      </div>
+
+      <div class="letter-frame" id="letter-frame">
+        <div class="letter-mat">
+          <div class="zoom-viewport" id="frame-viewport">
+            <img id="letter-img" src="" alt="Carta navideña enmarcada" />
+            <div class="img-fallback" id="letter-fallback">No cargó la carta. Revisa Imagenes/1.jpg.</div>
+          </div>
+          <div class="zoom-bar">
+            <button class="zoom-btn" type="button" id="frame-zoom-out">-</button>
+            <span class="zoom-readout" id="frame-zoom-label">100%</span>
+            <button class="zoom-btn" type="button" id="frame-zoom-in">+</button>
+            <button class="zoom-btn" type="button" id="frame-zoom-reset">Ajustar</button>
+          </div>
+        </div>
+        <div class="letter-caption">Toca dos veces o usa +/- para zoom · Arrastra para mover</div>
+      </div>
+
+      <div class="actions-stack" id="result-actions"></div>
+    </section>
+  </main>
+
+  <div class="letter-modal" id="letter-modal" aria-hidden="true">
+    <div class="letter-modal-frame">
+      <div class="letter-modal-viewport" id="modal-viewport">
+        <img id="letter-modal-img" src="" alt="Carta navideña ampliada" />
+      </div>
+      <div class="zoom-bar">
+        <button class="zoom-btn" type="button" id="modal-zoom-out">-</button>
+        <span class="zoom-readout" id="modal-zoom-label">100%</span>
+        <button class="zoom-btn" type="button" id="modal-zoom-in">+</button>
+        <button class="zoom-btn" type="button" id="modal-zoom-reset">Ajustar</button>
+      </div>
+    </div>
+    <div class="letter-modal-actions">
+      <button class="btn btn-gold" id="close-modal-btn">Cerrar carta</button>
+    </div>
+  </div>
+
+  <script>
+    const CARTA_CANVA_URL = "Imagenes/1.jpg";
+    const PAGINA_CARTA_URL = "";
+
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.id === "result-img" || img.id === "letter-img" || img.id === "letter-modal-img") return;
+      const fallback = img.nextElementSibling;
+      const showFallback = () => {
+        img.style.display = "none";
+        if (fallback && fallback.classList.contains("img-fallback")) {
+          fallback.style.display = "block";
+        }
+      };
+      img.addEventListener("error", showFallback);
+      if (img.complete && img.naturalWidth === 0) showFallback();
+    });
+
+    const phaseLabel = document.getElementById("phase-label");
+    const screenStart = document.getElementById("screen-start");
+    const screenTrial = document.getElementById("screen-trial");
+    const screenResult = document.getElementById("screen-result");
+    const resultBox = document.getElementById("result-box");
+    const resultImg = document.getElementById("result-img");
+    const resultFallback = document.getElementById("result-fallback");
+    const resultBadge = document.getElementById("result-badge");
+    const resultTitle = document.getElementById("result-title");
+    const resultText = document.getElementById("result-text");
+    const resultActions = document.getElementById("result-actions");
+
+    const letterFrame = document.getElementById("letter-frame");
+    const letterImg = document.getElementById("letter-img");
+    const letterFallback = document.getElementById("letter-fallback");
+    const letterModal = document.getElementById("letter-modal");
+    const letterModalImg = document.getElementById("letter-modal-img");
+
+    function createZoomController({ viewport, img, labelEl, zoomInBtn, zoomOutBtn, zoomResetBtn }) {
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let lastTap = 0;
+
+      function clampPan() {
+        if (scale <= 1) {
+          panX = 0;
+          panY = 0;
+          return;
+        }
+        const rect = viewport.getBoundingClientRect();
+        const maxX = ((scale - 1) * rect.width) / 2;
+        const maxY = ((scale - 1) * rect.height) / 2;
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+
+      function apply() {
+        clampPan();
+        img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        if (labelEl) labelEl.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function setScale(next) {
+        scale = Math.max(1, Math.min(3.5, Number(next.toFixed(2))));
+        apply();
+      }
+
+      function reset() {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        apply();
+      }
+
+      zoomInBtn?.addEventListener("click", () => setScale(scale + 0.5));
+      zoomOutBtn?.addEventListener("click", () => setScale(scale - 0.5));
+      zoomResetBtn?.addEventListener("click", reset);
+
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        setScale(scale + (e.deltaY < 0 ? 0.25 : -0.25));
+      }, { passive: false });
+
+      img.addEventListener("pointerdown", (e) => {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          if (scale > 1) reset();
+          else setScale(2);
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+
+        if (scale <= 1) return;
+        dragging = true;
+        img.classList.add("dragging");
+        img.setPointerCapture(e.pointerId);
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+      });
+
+      img.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        apply();
+      });
+
+      const stopDrag = () => {
+        dragging = false;
+        img.classList.remove("dragging");
+      };
+
+      img.addEventListener("pointerup", stopDrag);
+      img.addEventListener("pointercancel", stopDrag);
+
+      return { reset };
+    }
+
+    const frameZoom = createZoomController({
+      viewport: document.getElementById("frame-viewport"),
+      img: letterImg,
+      labelEl: document.getElementById("frame-zoom-label"),
+      zoomInBtn: document.getElementById("frame-zoom-in"),
+      zoomOutBtn: document.getElementById("frame-zoom-out"),
+      zoomResetBtn: document.getElementById("frame-zoom-reset")
+    });
+
+    const modalZoom = createZoomController({
+      viewport: document.getElementById("modal-viewport"),
+      img: letterModalImg,
+      labelEl: document.getElementById("modal-zoom-label"),
+      zoomInBtn: document.getElementById("modal-zoom-in"),
+      zoomOutBtn: document.getElementById("modal-zoom-out"),
+      zoomResetBtn: document.getElementById("modal-zoom-reset")
+    });
+
+    function showScreen(screen, label) {
+      [screenStart, screenTrial, screenResult].forEach((s) => s.classList.remove("active"));
+      screen.classList.add("active");
+      phaseLabel.textContent = label;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("go-trial-btn").onclick = () => {
+      showScreen(screenTrial, "JUICIO");
+    };
+
+    document.getElementById("close-modal-btn").onclick = () => {
+      letterModal.classList.remove("open");
+      letterModal.setAttribute("aria-hidden", "true");
+      modalZoom.reset();
+    };
+
+    const outcomes = {
+      yisang: {
+        win: true,
+        label: "Yi Sang",
+        badge: "ÉXITO // CHECK PASSED",
+        title: "Juicio Exitoso",
+        text: "Ahora reclama tu recompensa, (Perdon Amorcito no es Lunacy)."
+      },
+      heathcliff: {
+        win: false,
+        label: "Heathcliff",
+        badge: "FALLO // CHECK FAILED",
+        title: "Juicia Fallido",
+        text: "Ni modo (borra la cuenta)."
+      },
+      quixote: {
+        win: false,
+        label: "Don Quixote",
+        badge: "FALLO // CHECK FAILED",
+        title: "Juicio Fallido",
+        text: "Juicio fallido, Viva la WIN RATE!!!."
+      }
+    };
+
+    document.querySelectorAll(".sinner-card").forEach((card) => {
+      card.onclick = () => {
+        const key = card.dataset.sinner;
+        const cardImg = card.querySelector("img");
+        const src = cardImg ? cardImg.getAttribute("src") : "";
+        const data = outcomes[key];
+
+        resultFallback.style.display = "none";
+        resultImg.style.display = "block";
+        resultImg.onerror = () => {
+          resultImg.style.display = "none";
+          resultFallback.textContent = data.label;
+          resultFallback.style.display = "block";
+        };
+        resultImg.src = src || "";
+
+        resultBox.className = "result-box " + (data.win ? "result-win" : "result-fail");
+        resultBadge.textContent = data.badge;
+        resultTitle.textContent = data.title;
+        resultText.textContent = data.text;
+        resultActions.innerHTML = "";
+
+        if (data.win) {
+          letterFrame.classList.add("active");
+          frameZoom.reset();
+          letterFallback.style.display = "none";
+          letterImg.style.display = "block";
+          letterImg.onerror = () => {
+            letterImg.style.display = "none";
+            letterFallback.style.display = "block";
+          };
+          letterImg.src = CARTA_CANVA_URL;
+
+          if (PAGINA_CARTA_URL) {
+            const pageLink = document.createElement("a");
+            pageLink.className = "btn btn-gold";
+            pageLink.href = PAGINA_CARTA_URL;
+            pageLink.textContent = "Abrir página de la carta";
+            resultActions.appendChild(pageLink);
+          } else {
+            const expandBtn = document.createElement("button");
+            expandBtn.className = "btn btn-gold";
+            expandBtn.textContent = "Ver carta en grande";
+            expandBtn.onclick = () => {
+              modalZoom.reset();
+              letterModalImg.src = CARTA_CANVA_URL;
+              letterModal.classList.add("open");
+              letterModal.setAttribute("aria-hidden", "false");
+            };
+            resultActions.appendChild(expandBtn);
+          }
+        } else {
+          letterFrame.classList.remove("active");
+        }
+
+        const retryBtn = document.createElement("button");
+        retryBtn.className = "btn btn-ghost";
+        retryBtn.textContent = "Volver al inicio";
+        retryBtn.onclick = () => showScreen(screenStart, "INICIO");
+        resultActions.appendChild(retryBtn);
+
+        showScreen(screenResult, data.win ? "COMPLETADO" : "FALLO");
+      };
+    });
+  </script>
+</body>
+</html>
